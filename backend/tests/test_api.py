@@ -1,0 +1,90 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health() -> None:
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_list_algorithms() -> None:
+    response = client.get("/api/algorithms")
+    assert response.status_code == 200
+    payload = response.json()
+    assert len(payload) == 10
+    fcfs = next(item for item in payload if item["id"] == "fcfs")
+    assert fcfs["implemented"] is True
+
+
+def test_simulate_fcfs_camel_case_contract() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "fcfs",
+            "processes": [
+                {"id": 1, "arrival": 0, "burst": 5},
+                {"id": 2, "arrival": 2, "burst": 3},
+            ],
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["algorithm"] == "fcfs"
+    assert data["timeline"] == [
+        {"processId": 1, "start": 0, "end": 5},
+        {"processId": 2, "start": 5, "end": 8},
+    ]
+    assert data["processes"][0]["completionTime"] == 5
+    assert data["summary"]["avgWaitingTime"] == 1.5
+    assert data["summary"]["totalTime"] == 8
+
+
+def test_simulate_unimplemented_returns_501() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "sjf",
+            "processes": [{"id": 1, "arrival": 0, "burst": 3}],
+        },
+    )
+    assert response.status_code == 501
+
+
+def test_validation_rejects_rr_without_time_quantum() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "rr",
+            "processes": [{"id": 1, "arrival": 0, "burst": 4}],
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_validation_rejects_partial_priorities() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "fcfs",
+            "processes": [
+                {"id": 1, "arrival": 0, "burst": 4, "priority": 1},
+                {"id": 2, "arrival": 1, "burst": 3},
+            ],
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_validation_rejects_priority_algorithm_without_priority() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "priority",
+            "processes": [{"id": 1, "arrival": 0, "burst": 4}],
+        },
+    )
+    assert response.status_code == 422

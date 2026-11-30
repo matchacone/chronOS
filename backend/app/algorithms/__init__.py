@@ -1,0 +1,27 @@
+from collections.abc import Callable
+
+from app.algorithms.fcfs import simulate_fcfs
+from app.metrics import build_simulation_response
+from app.schemas import AlgorithmId, SimulationRequest, SimulationResponse, TimelineSegment
+
+SchedulerFn = Callable[[SimulationRequest], list[TimelineSegment]]
+
+
+class AlgorithmNotImplementedError(NotImplementedError):
+    def __init__(self, algorithm: AlgorithmId) -> None:
+        self.algorithm = algorithm
+        super().__init__(f"Algorithm '{algorithm}' is not implemented yet.")
+
+
+SCHEDULERS: dict[AlgorithmId, SchedulerFn] = {
+    "fcfs": simulate_fcfs,
+}
+
+
+def run_simulation(request: SimulationRequest) -> SimulationResponse:
+    scheduler = SCHEDULERS.get(request.algorithm)
+    if scheduler is None:
+        raise AlgorithmNotImplementedError(request.algorithm)
+
+    timeline = scheduler(request)
+    return build_simulation_response(request.algorithm, request.processes, timeline)

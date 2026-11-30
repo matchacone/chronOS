@@ -1,0 +1,29 @@
+# Scheduling Algorithms
+
+## Shared Conventions
+
+- **Priority order:** **Lower number = higher priority** (e.g., priority `0` outranks priority `1`, which outranks `2`).
+- **Deterministic tie-breaking:** When two ready processes tie on an algorithm's primary criterion (burst, remaining time, priority, response ratio), break ties by **earlier `arrival`**, then **lower `id`**.
+- **Timeline origin & idle time:** Timelines start at `t = 0`. Any gap where no process is ready emits an explicit idle segment (`processId: null`). Adjacent segments for the same process are merged automatically by `merge_timeline()`.
+
+## Implementation Status
+
+| # | ID | Name | Preemption | Status |
+| --- | --- | --- | --- | --- |
+| I | `fcfs` | First Come First Serve | Non-preemptive | Implemented (`backend/app/algorithms/fcfs.py`) |
+| II | `sjf` | Shortest Job First | Non-preemptive | Pending |
+| III | `srt` | Shortest Remaining Time | Preemptive | Pending |
+| IV | `priority` | Priority Scheduling | Hybrid | Pending |
+| V | `rr` | Round Robin | Preemptive | Pending |
+| VI | `ljf` | Longest Job First | Non-preemptive | Pending |
+| VII | `hrrn` | Highest Response Ratio Next | Non-preemptive | Pending |
+| VIII | `mlq` | Multilevel Queue Scheduling | Hybrid | Pending |
+| IX | `mlfq` | Multilevel Feedback Queue Scheduling | Preemptive | Pending |
+| X | `lrtf` | Longest Remaining Time First | Preemptive | Pending |
+
+## Open Decisions (To Decide Along the Way)
+
+1. **Priority Scheduling (`priority`):** Whether to expose a `preemptive: bool` option in the API/UI or treat it as non-preemptive by default.
+2. **Round Robin (`rr`) ready-queue ordering on simultaneous arrival + quantum expiry:** Whether a newly arriving process at time `t` enters the ready queue before or after the process whose quantum just expired at time `t`.
+3. **Multilevel Queue (`mlq`):** How processes map to queue tiers (e.g., via `priority` or an explicit `queue` field) and each tier's scheduling policy/quantum.
+4. **Multilevel Feedback Queue (`mlfq`):** Number of queues, per-queue time quanta, demotion rules, and optional priority boost/aging interval.
