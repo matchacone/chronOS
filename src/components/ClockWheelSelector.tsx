@@ -39,7 +39,8 @@ function prefersReducedMotion(): boolean {
 
 /**
  * Ferris-wheel horological clock selector protruding from the right edge (desktop)
- * or bottom arc (mobile/tablet) with upright counter-rotated algorithm stations.
+ * or bottom arc (mobile/tablet) with upright counter-rotated algorithm stations
+ * positioned cleanly outside the brass bezel.
  */
 export function ClockWheelSelector({
   activeIndex,
@@ -230,11 +231,12 @@ export function ClockWheelSelector({
   };
 
   const focalAngleDeg = isMobile ? 270 : 180;
-  const stationRadiusPct = isMobile ? 43 : 46.5;
+  // Matches the 372px orbital track outside the 328px brass bezel inside ClockArtwork (800x800 viewBox)
+  const stationRadiusPct = 46.5;
 
   return (
     <section
-      className="clock-stage relative flex h-auto w-full min-w-0 touch-none flex-col items-center justify-end overflow-hidden pt-16 select-none [--dial-size:min(88vw,520px)] min-[960px]:h-full min-[960px]:min-h-[calc(var(--dial-size)+2rem)] min-[960px]:flex-row min-[960px]:items-center min-[960px]:justify-end min-[960px]:overflow-visible min-[960px]:pt-0 min-[960px]:[--dial-size:clamp(460px,min(78vh,56vw),820px)] max-[1180px]:min-[960px]:[--dial-size:clamp(440px,54vw,600px)]"
+      className="clock-stage relative flex h-auto w-full min-w-0 touch-none flex-col items-center justify-end overflow-hidden pt-12 select-none [--dial-size:min(94vw,490px)] min-[960px]:h-full min-[960px]:min-h-[calc(var(--dial-size)+2rem)] min-[960px]:flex-row min-[960px]:items-center min-[960px]:justify-end min-[960px]:overflow-visible min-[960px]:pt-0 min-[960px]:[--dial-size:clamp(500px,min(84vh,58vw),860px)] max-[1180px]:min-[960px]:[--dial-size:clamp(460px,54vw,640px)]"
       aria-label="Scheduling algorithm clock wheel"
       onWheel={handleWheel}
       onPointerDown={handlePointerDown}
@@ -242,17 +244,17 @@ export function ClockWheelSelector({
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
     >
-      <div className="clock-assembly relative mb-[calc(var(--dial-size)*-0.44)] h-[var(--dial-size)] w-[var(--dial-size)] shrink-0 translate-x-0 min-[960px]:mb-0 min-[960px]:translate-x-[38%] max-[1180px]:min-[960px]:translate-x-[42%]">
+      <div className="clock-assembly relative mb-[calc(var(--dial-size)*-0.44)] h-[var(--dial-size)] w-[var(--dial-size)] shrink-0 translate-x-0 min-[960px]:mb-0 min-[960px]:translate-x-[39%] max-[1180px]:min-[960px]:translate-x-[42%]">
         <ClockArtwork rotationDeg={rotationDeg} focalAngleDeg={focalAngleDeg} />
 
-        {/* Fixed focal pointer marker */}
+        {/* Fixed brass bridge pin connecting the selector hand rim to the active orbital station */}
         <div
           className={`clock-focal-pointer pointer-events-none absolute z-12 -translate-x-1/2 -translate-y-1/2 ${
-            isMobile ? "is-top top-[1.5%] left-1/2 rotate-90" : "is-left top-1/2 left-[1.2%]"
+            isMobile ? "top-[7.2%] left-1/2 rotate-90" : "top-1/2 left-[7.2%]"
           }`}
           aria-hidden="true"
         >
-          <span className="clock-focal-needle block h-[2.5px] w-6 rounded-[2px] bg-accent" />
+          <span className="block h-[2px] w-5 rounded-full bg-accent" />
         </div>
 
         {/* Ferris-wheel algorithm stations */}
@@ -273,21 +275,23 @@ export function ClockWheelSelector({
 
             const isSelected = index === activeIndex;
             const isHovered = hoveredId === algo.id;
-            const isVisibleArc = isMobile ? absDelta <= 76 : absDelta <= 102;
-            const visibilityWeight = Math.max(0, 1 - absDelta / (isMobile ? 84 : 112));
+            const maxArc = isMobile ? 74 : 92;
+            const isVisibleArc = absDelta <= maxArc;
+            const proximity = Math.max(0, 1 - absDelta / maxArc);
+
+            // Preserve WCAG AA contrast (>= 4.5:1) across every visible station (R-25)
+            const stationOpacity = isVisibleArc ? 0.84 + 0.16 * proximity : 0;
 
             return (
               <div
                 key={algo.id}
-                className={`clock-station-anchor absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-160 ${
-                  isSelected ? "is-selected" : ""
-                } ${isHovered ? "is-hovered" : ""} ${
-                  isVisibleArc ? "is-visible-arc" : "is-hidden-arc pointer-events-none"
-                }`}
+                className={`clock-station-anchor absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                  isSelected ? "z-25" : "z-15"
+                } ${isVisibleArc ? "" : "pointer-events-none"}`}
                 style={{
                   left: `${xPct.toFixed(3)}%`,
                   top: `${yPct.toFixed(3)}%`,
-                  opacity: isVisibleArc ? Math.max(0.28, visibilityWeight) : 0,
+                  opacity: stationOpacity,
                 }}
               >
                 <button
@@ -297,9 +301,9 @@ export function ClockWheelSelector({
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
+                  aria-label={`${algo.roman}. ${algo.name}`}
                   tabIndex={isSelected ? 0 : -1}
-                  aria-hidden={!isVisibleArc && !isSelected}
-                  className="clock-station-btn group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center border-0 bg-transparent p-0 text-ink"
+                  className="clock-station-btn group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink"
                   onClick={() => {
                     if (draggedRef.current) return;
                     rotateToIndex(index);
@@ -309,12 +313,12 @@ export function ClockWheelSelector({
                   onKeyDown={(e) => handleOptionKeyDown(e, index)}
                 >
                   <span
-                    className={`station-pip inline-flex h-[34px] w-[34px] items-center justify-center rounded-full border-[1.5px] font-display text-[0.72rem] font-bold transition-[transform,border-color,background-color,color] duration-180 ${
+                    className={`station-pip inline-flex h-[36px] w-[36px] items-center justify-center rounded-full border-[1.5px] font-display text-[0.82rem] font-bold transition-[transform,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                       isSelected
-                        ? "scale-[1.14] border-accent bg-accent text-accent-ink"
+                        ? "scale-[1.12] border-accent bg-accent text-accent-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
                         : isHovered
-                          ? "scale-[1.08] border-station-hover-border bg-station text-brass-bright"
-                          : "border-station-border bg-station text-brass-bright group-hover:scale-[1.08] group-hover:border-station-hover-border"
+                          ? "scale-[1.06] border-station-hover-border bg-station-hover text-ink"
+                          : "border-station-border bg-station text-ink group-hover:scale-[1.06] group-hover:border-station-hover-border"
                     }`}
                     aria-hidden="true"
                   >
@@ -322,16 +326,17 @@ export function ClockWheelSelector({
                   </span>
 
                   <span
-                    className={`station-label-wrap absolute items-center gap-2 rounded-lg border transition-[border-color,background-color,color,transform,box-shadow] duration-180 ${
+                    aria-hidden="true"
+                    className={`station-label-wrap absolute items-center gap-2 rounded-xl border transition-[border-color,background-color,color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                       isSelected
-                        ? "station-label-selected-shadow z-30 inline-flex border-accent bg-accent font-bold text-accent-ink"
+                        ? "station-label-selected-shadow z-30 inline-flex border-accent bg-accent font-semibold text-accent-ink"
                         : isHovered
                           ? "inline-flex border-station-hover-border bg-station-hover font-medium text-ink"
-                          : "border-station-border bg-station font-medium text-ink group-hover:border-station-hover-border group-hover:bg-station-hover"
+                          : "border-station-border bg-station font-medium text-ink shadow-[inset_0_1px_0_var(--bezel-highlight)] group-hover:border-station-hover-border group-hover:bg-station-hover"
                     } ${
                       isSelected
-                        ? "bottom-[calc(100%+8px)] left-1/2 w-max max-w-[min(260px,calc(100vw-2rem))] -translate-x-1/2 justify-center px-[0.65rem] py-[0.35rem] text-center text-[0.78rem] whitespace-normal min-[960px]:top-1/2 min-[960px]:right-[calc(100%+10px)] min-[960px]:bottom-auto min-[960px]:left-auto min-[960px]:w-auto min-[960px]:max-w-none min-[960px]:translate-x-0 min-[960px]:-translate-y-1/2 min-[960px]:px-[0.85rem] min-[960px]:py-2 min-[960px]:text-left min-[960px]:text-[0.9rem] min-[960px]:whitespace-nowrap max-[1180px]:min-[960px]:px-[0.7rem] max-[1180px]:min-[960px]:py-[0.42rem] max-[1180px]:min-[960px]:text-[0.82rem]"
-                        : "hidden min-[960px]:top-1/2 min-[960px]:right-[calc(100%+10px)] min-[960px]:bottom-auto min-[960px]:left-auto min-[960px]:inline-flex min-[960px]:-translate-y-1/2 min-[960px]:px-[0.85rem] min-[960px]:py-2 min-[960px]:text-[0.9rem] min-[960px]:whitespace-nowrap max-[1180px]:min-[960px]:px-[0.7rem] max-[1180px]:min-[960px]:py-[0.42rem] max-[1180px]:min-[960px]:text-[0.82rem]"
+                        ? "bottom-[calc(100%+10px)] left-1/2 w-max max-w-[min(270px,calc(100vw-2rem))] -translate-x-1/2 justify-center px-3.5 py-1.5 text-center text-[0.8125rem] whitespace-normal min-[960px]:top-1/2 min-[960px]:right-[calc(100%+12px)] min-[960px]:bottom-auto min-[960px]:left-auto min-[960px]:w-auto min-[960px]:max-w-none min-[960px]:translate-x-0 min-[960px]:-translate-y-1/2 min-[960px]:px-4 min-[960px]:py-2 min-[960px]:text-left min-[960px]:text-[0.875rem] min-[960px]:whitespace-nowrap max-[1180px]:min-[960px]:px-3 max-[1180px]:min-[960px]:py-1.5 max-[1180px]:min-[960px]:text-[0.8125rem]"
+                        : "hidden min-[960px]:top-1/2 min-[960px]:right-[calc(100%+12px)] min-[960px]:bottom-auto min-[960px]:left-auto min-[960px]:inline-flex min-[960px]:-translate-y-1/2 min-[960px]:px-3.5 min-[960px]:py-2 min-[960px]:text-[0.85rem] min-[960px]:whitespace-nowrap max-[1180px]:min-[960px]:px-3 max-[1180px]:min-[960px]:py-1.5 max-[1180px]:min-[960px]:text-[0.8rem]"
                     }`}
                   >
                     <span className="station-name">{algo.name}</span>
