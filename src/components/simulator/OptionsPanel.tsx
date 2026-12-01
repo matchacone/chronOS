@@ -16,6 +16,10 @@ interface OptionsPanelProps {
   priorityRequired: boolean;
   onPriorityChange: (checked: boolean) => void;
 
+  showPreemptive: boolean;
+  preemptive: boolean;
+  onPreemptiveChange: (checked: boolean) => void;
+
   showTimeQuantum: boolean;
   timeQuantum: string;
   timeQuantumInvalid: boolean;
@@ -28,6 +32,9 @@ export function OptionsPanel({
   showPriority,
   priorityRequired,
   onPriorityChange,
+  showPreemptive,
+  preemptive,
+  onPreemptiveChange,
   showTimeQuantum,
   timeQuantum,
   timeQuantumInvalid,
@@ -238,6 +245,34 @@ export function OptionsPanel({
               </span>
             </label>
           </div>
+
+          {showPreemptive && (
+            <div className="flex flex-col gap-2">
+              <span className={fieldLabelClass}>Dispatch Mode</span>
+              <label
+                className={`flex min-h-11 items-start gap-3 rounded-xl border px-3.5 py-2.5 transition-[border-color,background-color] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                  preemptive
+                    ? "border-accent/60 bg-[var(--bezel-outer-bg)]"
+                    : "border-station-border bg-[var(--field-bg)] hover:border-station-hover-border"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                  checked={preemptive}
+                  onChange={(event) => onPreemptiveChange(event.target.checked)}
+                />
+                <span className="flex flex-col gap-0.5 text-sm leading-snug">
+                  <span className="font-medium text-ink">Preemptive</span>
+                  <span className="text-xs text-muted">
+                    {preemptive
+                      ? "A strictly higher-priority arrival takes the CPU"
+                      : "The running process always finishes its burst"}
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
 
           <div className="rounded-xl border border-rule bg-[var(--field-bg)] px-3.5 py-3">
             <div className="mb-1 flex items-center justify-between gap-2 text-xs">

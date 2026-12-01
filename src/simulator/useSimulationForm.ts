@@ -37,6 +37,7 @@ function randomRow(key: number, includePriority: boolean): ProcessRow {
 export function useSimulationForm() {
   const [algorithm, setAlgorithm] = useState<AlgorithmId>(algorithmFromUrl);
   const [priorityChecked, setPriorityChecked] = useState(false);
+  const [preemptive, setPreemptive] = useState(false);
   const [timeQuantum, setTimeQuantum] = useState("");
   const nextRowKey = useRef(1);
   const [rows, setRows] = useState<ProcessRow[]>(() => [emptyRow(nextRowKey.current++)]);
@@ -62,6 +63,7 @@ export function useSimulationForm() {
   const needsTimeQuantum = algorithm === "rr";
   const priorityRequired = algorithm === "priority";
   const showPriority = priorityChecked || priorityRequired;
+  const showPreemptive = algorithm === "priority";
   const canAddRow = rows.length < MAX_PROCESSES;
   const canRemoveRow = rows.length > 1;
 
@@ -98,6 +100,8 @@ export function useSimulationForm() {
       timeQuantum,
       showTimeQuantum: needsTimeQuantum,
       showPriority,
+      preemptive,
+      showPreemptive,
     });
 
     if (!validation.success) {
@@ -147,6 +151,9 @@ export function useSimulationForm() {
     showPriority,
     priorityRequired,
     setPriorityChecked,
+    showPreemptive,
+    preemptive,
+    setPreemptive,
     needsTimeQuantum,
     timeQuantum,
     setTimeQuantum,
