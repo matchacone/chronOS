@@ -66,13 +66,15 @@ function buildGearPath(
   return segments.join(" ");
 }
 
-const OUTER_RING_GEAR = buildGearPath(400, 400, 314, 298, 48);
-const UPPER_SUB_GEAR = buildGearPath(0, 0, 96, 82, 18);
-const LOWER_SUB_GEAR = buildGearPath(0, 0, 74, 62, 14);
-const CENTER_ESC_GEAR = buildGearPath(0, 0, 48, 39, 12);
+const OUTER_RING_GEAR = buildGearPath(400, 400, 232, 220, 48);
+const UPPER_SUB_GEAR = buildGearPath(0, 0, 78, 67, 18);
+const LOWER_SUB_GEAR = buildGearPath(0, 0, 62, 52, 14);
+const CENTER_ESC_GEAR = buildGearPath(0, 0, 42, 34, 12);
 
 /**
  * Renders the theme-aware horological astrolabe and mechanical gear assembly.
+ * Sized to r=322 inside an 800x800 viewBox so orbital station pips (r~372) sit cleanly
+ * outside the brass bezel with zero numeral or tick collisions.
  */
 export const ClockArtwork = memo(function ClockArtwork({
   rotationDeg,
@@ -93,119 +95,165 @@ export const ClockArtwork = memo(function ClockArtwork({
       focusable="false"
     >
       <defs>
+        {/* Single focal dial illumination (R-01 / R-13 dose cap) */}
         <radialGradient id="clock-hub-glow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="var(--dial-glow-core)" />
-          <stop offset="55%" stopColor="var(--dial-glow-mid)" />
+          <stop offset="56%" stopColor="var(--dial-glow-mid)" />
           <stop offset="100%" stopColor="transparent" />
         </radialGradient>
+
+        {/* Recessed concave dial face gradient for physical depth */}
+        <radialGradient id="dial-plate-depth" cx="46%" cy="44%" r="58%">
+          <stop offset="0%" stopColor="var(--dial-surface)" />
+          <stop offset="72%" stopColor="var(--dial-surface)" />
+          <stop offset="100%" stopColor="var(--dial-surface-deep)" />
+        </radialGradient>
+
         <linearGradient id="brass-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="var(--dial-brass-bright)" />
-          <stop offset="50%" stopColor="var(--dial-brass)" />
+          <stop offset="48%" stopColor="var(--dial-brass)" />
           <stop offset="100%" stopColor="var(--dial-brass-dim)" />
         </linearGradient>
+
+        <linearGradient id="brass-casing" x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stopColor="var(--dial-brass-bright)" stopOpacity="0.85" />
+          <stop offset="50%" stopColor="var(--dial-brass)" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="var(--dial-brass-dim)" stopOpacity="0.7" />
+        </linearGradient>
+
+        <filter id="hand-depth" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#000000" floodOpacity="0.35" />
+        </filter>
       </defs>
 
-      {/* Single focal dial illumination */}
-      <circle cx="400" cy="400" r="370" fill="url(#clock-hub-glow)" />
+      {/* Single focal observatory aura behind the instrument */}
+      <circle cx="400" cy="400" r="390" fill="url(#clock-hub-glow)" />
 
-      {/* Base dial plate */}
+      {/* Quiet outer orbital track guiding the algorithm stations */}
       <circle
         cx="400"
         cy="400"
-        r="376"
-        fill="var(--dial-surface)"
-        fillOpacity="0.92"
-        stroke="url(#brass-stroke)"
-        strokeWidth="2.5"
-      />
-      <circle
-        cx="400"
-        cy="400"
-        r="364"
+        r="372"
         fill="none"
         stroke="var(--dial-brass-dim)"
+        strokeOpacity="0.22"
         strokeWidth="1"
-        strokeDasharray="4 6"
+        strokeDasharray="2 7"
       />
 
-      {/* Epicyclic mechanical gears behind astrolabe rings */}
+      {/* Double-Bezel machined brass casing */}
+      <circle
+        cx="400"
+        cy="400"
+        r="328"
+        fill="var(--bezel-outer-bg)"
+        stroke="url(#brass-casing)"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="400"
+        cy="400"
+        r="318"
+        fill="url(#dial-plate-depth)"
+        stroke="url(#brass-stroke)"
+        strokeWidth="2.25"
+      />
+      <circle
+        cx="400"
+        cy="400"
+        r="309"
+        fill="none"
+        stroke="var(--dial-brass-dim)"
+        strokeOpacity="0.45"
+        strokeWidth="1"
+      />
+
+      {/* Epicyclic mechanical gears recessed behind astrolabe rings */}
       <g
-        transform={`translate(285 268) rotate(${upperGearRotation.toFixed(2)})`}
+        transform={`translate(306 296) rotate(${upperGearRotation.toFixed(2)})`}
         className="clock-gear-layer"
       >
         <path
           d={UPPER_SUB_GEAR}
           fill="var(--dial-gear-fill)"
           stroke="var(--dial-gear-stroke)"
-          strokeWidth="1.5"
+          strokeWidth="1.25"
         />
         <circle
           cx="0"
           cy="0"
-          r="54"
+          r="44"
           fill="none"
+          stroke="var(--dial-gear-stroke)"
+          strokeWidth="1.25"
+        />
+        <line x1="-44" y1="0" x2="44" y2="0" stroke="var(--dial-gear-stroke)" strokeWidth="1.5" />
+        <line x1="0" y1="-44" x2="0" y2="44" stroke="var(--dial-gear-stroke)" strokeWidth="1.5" />
+        <circle
+          cx="0"
+          cy="0"
+          r="10"
+          fill="var(--dial-surface)"
           stroke="var(--dial-gear-stroke)"
           strokeWidth="1.5"
         />
-        <line x1="-54" y1="0" x2="54" y2="0" stroke="var(--dial-gear-stroke)" strokeWidth="2" />
-        <line x1="0" y1="-54" x2="0" y2="54" stroke="var(--dial-gear-stroke)" strokeWidth="2" />
-        <circle cx="0" cy="0" r="12" fill="var(--dial-surface)" stroke="var(--dial-gear-stroke)" strokeWidth="2" />
       </g>
 
       <g
-        transform={`translate(495 512) rotate(${lowerGearRotation.toFixed(2)})`}
+        transform={`translate(480 492) rotate(${lowerGearRotation.toFixed(2)})`}
         className="clock-gear-layer"
       >
         <path
           d={LOWER_SUB_GEAR}
           fill="var(--dial-gear-fill)"
           stroke="var(--dial-gear-stroke)"
-          strokeWidth="1.5"
+          strokeWidth="1.25"
         />
         <circle
           cx="0"
           cy="0"
-          r="38"
+          r="32"
           fill="none"
           stroke="var(--dial-gear-stroke)"
-          strokeWidth="1.5"
+          strokeWidth="1.25"
         />
-        <line x1="-38" y1="0" x2="38" y2="0" stroke="var(--dial-gear-stroke)" strokeWidth="1.5" />
-        <line x1="0" y1="-38" x2="0" y2="38" stroke="var(--dial-gear-stroke)" strokeWidth="1.5" />
+        <line x1="-32" y1="0" x2="32" y2="0" stroke="var(--dial-gear-stroke)" strokeWidth="1.25" />
+        <line x1="0" y1="-32" x2="0" y2="32" stroke="var(--dial-gear-stroke)" strokeWidth="1.25" />
       </g>
 
-      {/* Main rotating Roman-numeral bezel & toothed ring */}
+      {/* Main rotating Roman-numeral chapter ring & toothed inner bezel */}
       <g transform={`rotate(${bezelRotation.toFixed(2)} 400 400)`}>
+        <circle
+          cx="400"
+          cy="400"
+          r="242"
+          fill="none"
+          stroke="url(#brass-stroke)"
+          strokeOpacity="0.65"
+          strokeWidth="1.25"
+        />
         <path
           d={OUTER_RING_GEAR}
           fill="none"
           stroke="var(--dial-brass-dim)"
-          strokeOpacity="0.6"
-          strokeWidth="1.25"
-        />
-        <circle
-          cx="400"
-          cy="400"
-          r="282"
-          fill="none"
-          stroke="url(#brass-stroke)"
-          strokeWidth="1.5"
+          strokeOpacity="0.55"
+          strokeWidth="1.15"
         />
 
         {DEGREE_TICKS.map((tick) => {
           const angle = tick * 6;
           const isMajor = tick % 5 === 0;
-          const y1 = isMajor ? 28 : 34;
+          const y1 = isMajor ? 92 : 98;
           return (
             <line
               key={tick}
               x1="400"
               y1={y1}
               x2="400"
-              y2="46"
+              y2="108"
               stroke="var(--dial-brass)"
-              strokeOpacity={isMajor ? 0.9 : 0.4}
-              strokeWidth={isMajor ? 1.8 : 1}
+              strokeOpacity={isMajor ? 0.92 : 0.42}
+              strokeWidth={isMajor ? 1.75 : 0.95}
               transform={`rotate(${angle} 400 400)`}
             />
           );
@@ -217,7 +265,7 @@ export const ClockArtwork = memo(function ClockArtwork({
             <text
               key={numeral}
               x="400"
-              y="88"
+              y="134"
               textAnchor="middle"
               dominantBaseline="central"
               className="clock-roman"
@@ -234,46 +282,46 @@ export const ClockArtwork = memo(function ClockArtwork({
         <circle
           cx="400"
           cy="400"
-          r="214"
+          r="182"
           fill="none"
           stroke="var(--dial-brass)"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
-          strokeDasharray="10 6"
+          strokeOpacity="0.4"
+          strokeWidth="1"
+          strokeDasharray="8 6"
         />
         <circle
           cx="400"
-          cy="380"
-          r="156"
+          cy="384"
+          r="132"
           fill="none"
           stroke="var(--dial-brass)"
-          strokeOpacity="0.32"
+          strokeOpacity="0.3"
           strokeWidth="1"
         />
         <circle
           cx="400"
           cy="400"
-          r="128"
+          r="106"
           fill="none"
           stroke="url(#brass-stroke)"
-          strokeOpacity="0.7"
-          strokeWidth="1.25"
+          strokeOpacity="0.65"
+          strokeWidth="1.15"
         />
 
         {/* Compass rose points */}
         <path
-          d="M400 264 L413 387 L536 400 L413 413 L400 536 L387 413 L264 400 L387 387 Z"
+          d="M400 288 L411 389 L512 400 L411 411 L400 512 L389 411 L288 400 L389 389 Z"
           fill="var(--dial-gear-fill)"
           stroke="var(--dial-brass)"
-          strokeOpacity="0.75"
-          strokeWidth="1.2"
+          strokeOpacity="0.72"
+          strokeWidth="1.1"
         />
         <path
-          d="M326 326 L400 385 L474 326 L415 400 L474 474 L400 415 L326 474 L385 400 Z"
+          d="M338 338 L400 388 L462 338 L412 400 L462 462 L400 412 L338 462 L388 400 Z"
           fill="none"
           stroke="var(--dial-brass-dim)"
-          strokeOpacity="0.65"
-          strokeWidth="1"
+          strokeOpacity="0.58"
+          strokeWidth="0.95"
         />
       </g>
 
@@ -283,36 +331,57 @@ export const ClockArtwork = memo(function ClockArtwork({
           d={CENTER_ESC_GEAR}
           fill="var(--dial-surface)"
           stroke="url(#brass-stroke)"
-          strokeWidth="1.5"
+          strokeWidth="1.4"
         />
       </g>
 
       {/* Sweeping mechanical hour hand */}
-      <g transform={`rotate(${sweepHandRotation.toFixed(2)} 400 400)`}>
+      <g transform={`rotate(${sweepHandRotation.toFixed(2)} 400 400)`} filter="url(#hand-depth)">
         <path
-          d="M400 442 L393 404 L396 276 L400 226 L404 276 L407 404 Z"
+          d="M400 436 L394 403 L396.5 292 L400 250 L403.5 292 L406 403 Z"
           fill="var(--dial-brass-dim)"
           stroke="var(--dial-brass-bright)"
-          strokeWidth="1"
+          strokeWidth="0.9"
         />
-        <circle cx="400" cy="272" r="7" fill="var(--dial-surface)" stroke="var(--dial-brass-bright)" strokeWidth="1.5" />
+        <circle
+          cx="400"
+          cy="290"
+          r="6"
+          fill="var(--dial-surface)"
+          stroke="var(--dial-brass-bright)"
+          strokeWidth="1.4"
+        />
       </g>
 
-      {/* Ornate selector hand anchored toward active focal station */}
-      <g transform={`rotate(${selectorHandRotation.toFixed(2)} 400 400)`}>
+      {/* Ornate selector hand anchored toward the active focal station */}
+      <g transform={`rotate(${selectorHandRotation.toFixed(2)} 400 400)`} filter="url(#hand-depth)">
         <path
-          d="M400 462 L394 400 L397 154 L400 108 L403 154 L406 400 Z"
+          d="M400 454 L394.5 400 L397.2 140 L400 84 L402.8 140 L405.5 400 Z"
           fill="url(#brass-stroke)"
           stroke="var(--dial-ink-contrast)"
-          strokeWidth="0.75"
+          strokeWidth="0.7"
         />
-        <circle cx="400" cy="184" r="9" fill="var(--dial-surface)" stroke="var(--dial-brass-bright)" strokeWidth="1.75" />
-        <circle cx="400" cy="450" r="6" fill="var(--dial-brass)" />
+        <circle
+          cx="400"
+          cy="176"
+          r="8"
+          fill="var(--dial-surface)"
+          stroke="var(--dial-brass-bright)"
+          strokeWidth="1.6"
+        />
+        <circle cx="400" cy="442" r="5" fill="var(--dial-brass)" />
       </g>
 
       {/* Center jewel / pivot */}
-      <circle cx="400" cy="400" r="14" fill="var(--dial-surface)" stroke="var(--dial-brass-bright)" strokeWidth="2.5" />
-      <circle cx="400" cy="400" r="5" fill="var(--dial-brass-bright)" />
+      <circle
+        cx="400"
+        cy="400"
+        r="13"
+        fill="var(--dial-surface)"
+        stroke="var(--dial-brass-bright)"
+        strokeWidth="2.25"
+      />
+      <circle cx="400" cy="400" r="4.5" fill="var(--dial-brass-bright)" />
     </svg>
   );
 });

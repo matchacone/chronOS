@@ -3,54 +3,100 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #070a12;
-  --bg-elevated: #0d1424;
-  --dial-surface: #0b1222;
+  --bg: #060911;
+  --bg-elevated: #0f1628;
+  --dial-surface: #0a101e;
+  --dial-surface-deep: #050810;
   --dial-brass: #deb864;
-  --dial-brass-bright: #f2d68d;
-  --dial-brass-dim: #9e8145;
+  --dial-brass-bright: #f4da96;
+  --dial-brass-dim: #9c7f43;
   --dial-gear-fill: rgba(222, 184, 100, 0.08);
-  --dial-gear-stroke: rgba(222, 184, 100, 0.34);
-  --dial-glow-core: rgba(34, 82, 158, 0.36);
-  --dial-glow-mid: rgba(18, 40, 86, 0.14);
-  --dial-ink-contrast: #070a12;
-  --text: #f5efe0;
-  --text-muted: #c2b9a5;
-  --accent: #e6bf6b;
+  --dial-gear-stroke: rgba(222, 184, 100, 0.36);
+  --dial-glow-core: rgba(42, 86, 158, 0.32);
+  --dial-glow-mid: rgba(18, 40, 82, 0.14);
+  --dial-ink-contrast: #060911;
+  --text: #f5efe2;
+  --text-muted: #bdb5a2;
+  --accent: #e3bc68;
   --accent-ink: #120d03;
-  --station-bg: rgba(11, 18, 34, 0.94);
-  --station-border: rgba(222, 184, 100, 0.36);
-  --station-hover-bg: rgba(24, 35, 62, 0.96);
-  --station-hover-border: #f2d68d;
-  --rule: rgba(222, 184, 100, 0.24);
+  --station-bg: #0e1526;
+  --station-border: rgba(222, 184, 100, 0.34);
+  --station-hover-bg: #17223b;
+  --station-hover-border: #f4da96;
+  --rule: rgba(222, 184, 100, 0.22);
   --focus-ring: #7cc4ff;
-  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --danger-border: #e57a5c;
+
+  /* Double-Bezel machined enclosure tokens (outer tray + recessed inner core) */
+  --bezel-outer-bg: rgba(222, 184, 100, 0.055);
+  --bezel-outer-border: rgba(222, 184, 100, 0.18);
+  --bezel-inner-bg: #0a101d;
+  --bezel-inner-border: rgba(222, 184, 100, 0.2);
+  --bezel-highlight: rgba(244, 218, 150, 0.14);
+  --field-bg: #060a14;
+  --nav-glass-bg: rgba(10, 16, 29, 0.94);
+
+  /* Tonal horological Gantt ramp (all verified >= 4.5:1 against --gantt-ink) */
+  --gantt-ink: #0c0f16;
+  --gantt-0: #e3bc68;
+  --gantt-1: #7eaad9;
+  --gantt-2: #dc926e;
+  --gantt-3: #83ba9e;
+  --gantt-4: #c497c2;
+  --gantt-5: #cbb27c;
+
+  /*
+   * Typography rationale (R-06):
+   * - Display: Cormorant Garamond evokes engraved horological dials and classical observatory plates.
+   * - UI Sans: Plus Jakarta Sans gives clean architectural legibility for simulator controls and labels.
+   * - Numeric Mono: JetBrains Mono provides crisp tabular figures for process times and Gantt rulers.
+   */
+  --font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f4efe2;
-  --bg-elevated: #ebe1cd;
-  --dial-surface: #e8dec8;
-  --dial-brass: #7d561c;
-  --dial-brass-bright: #5c3d10;
-  --dial-brass-dim: #947240;
-  --dial-gear-fill: rgba(107, 77, 36, 0.12);
-  --dial-gear-stroke: rgba(92, 65, 29, 0.42);
-  --dial-glow-core: rgba(184, 146, 86, 0.22);
+  --bg: #f3ede0;
+  --bg-elevated: #faf6ec;
+  --dial-surface: #eae0cc;
+  --dial-surface-deep: #dfd2b8;
+  --dial-brass: #7d5418;
+  --dial-brass-bright: #58380b;
+  --dial-brass-dim: #927141;
+  --dial-gear-fill: rgba(107, 77, 36, 0.11);
+  --dial-gear-stroke: rgba(92, 65, 29, 0.4);
+  --dial-glow-core: rgba(184, 146, 86, 0.2);
   --dial-glow-mid: rgba(214, 186, 138, 0.08);
-  --dial-ink-contrast: #f4efe2;
-  --text: #221910;
-  --text-muted: #574634;
-  --accent: #734c16;
-  --accent-ink: #fbf7ee;
-  --station-bg: rgba(244, 239, 226, 0.96);
-  --station-border: rgba(115, 76, 22, 0.36);
-  --station-hover-bg: rgba(235, 225, 205, 0.98);
-  --station-hover-border: #5c3d10;
-  --rule: rgba(115, 76, 22, 0.24);
+  --dial-ink-contrast: #f3ede0;
+  --text: #1f170f;
+  --text-muted: #564534;
+  --accent: #784d14;
+  --accent-ink: #fcf8f0;
+  --station-bg: #faf6ec;
+  --station-border: rgba(120, 77, 20, 0.34);
+  --station-hover-bg: #efe6d3;
+  --station-hover-border: #58380b;
+  --rule: rgba(120, 77, 20, 0.22);
   --focus-ring: #1d4ed8;
+  --danger-border: #b83d22;
+
+  --bezel-outer-bg: rgba(120, 77, 20, 0.065);
+  --bezel-outer-border: rgba(120, 77, 20, 0.18);
+  --bezel-inner-bg: #faf6ec;
+  --bezel-inner-border: rgba(120, 77, 20, 0.2);
+  --bezel-highlight: rgba(255, 255, 255, 0.85);
+  --field-bg: #f4eee1;
+  --nav-glass-bg: rgba(250, 246, 236, 0.95);
+
+  --gantt-ink: #fcf8f0;
+  --gantt-0: #784d14;
+  --gantt-1: #2b5077;
+  --gantt-2: #8c4120;
+  --gantt-3: #286147;
+  --gantt-4: #6b3b68;
+  --gantt-5: #665120;
 }
 
 @theme inline {
@@ -65,8 +111,10 @@
   --color-station-hover-border: var(--station-hover-border);
   --color-rule: var(--rule);
   --color-brass-bright: var(--dial-brass-bright);
+  --color-danger: var(--danger-border);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 @layer base {
@@ -78,6 +126,7 @@
     color: var(--text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
   }
 
@@ -102,55 +151,138 @@
   }
 }
 
-/* Subtle celestial field in Dark Celestial mode; clean parchment tint in Light mode */
-.celestial-sky {
+/*
+ * Atmospheric backdrop (R-07): subtle observatory radial lighting + fixed micro-grain
+ * to give dark obsidian and warm parchment physical tactile presence without clutter.
+ */
+.observatory-backdrop {
   background-image:
-    radial-gradient(1.5px 1.5px at 14% 22%, rgba(242, 214, 141, 0.55) 50%, transparent 100%),
-    radial-gradient(1px 1px at 28% 76%, rgba(245, 239, 224, 0.45) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 42% 16%, rgba(167, 202, 255, 0.5) 50%, transparent 100%),
-    radial-gradient(1px 1px at 64% 84%, rgba(242, 214, 141, 0.45) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 78% 12%, rgba(245, 239, 224, 0.5) 50%, transparent 100%),
-    radial-gradient(1px 1px at 9% 64%, rgba(167, 202, 255, 0.4) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 51% 48%, rgba(242, 214, 141, 0.35) 50%, transparent 100%);
-  opacity: 0.85;
+    radial-gradient(ellipse 68% 58% at 78% 50%, var(--dial-glow-mid) 0%, transparent 72%),
+    radial-gradient(ellipse 46% 42% at 14% 18%, rgba(222, 184, 100, 0.05) 0%, transparent 70%);
 }
 
-:root[data-theme="light"] .celestial-sky {
+:root[data-theme="light"] .observatory-backdrop {
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(115, 76, 22, 0.04) 0%, transparent 48%),
-    radial-gradient(circle at 75% 75%, rgba(115, 76, 22, 0.05) 0%, transparent 55%);
-  opacity: 1;
+    radial-gradient(ellipse 64% 58% at 78% 50%, rgba(184, 146, 86, 0.12) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 44% at 16% 20%, rgba(120, 77, 20, 0.045) 0%, transparent 68%);
+}
+
+/* Fixed pointer-events-none film grain for paper/brushed-metal materiality */
+.observatory-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.032;
+}
+
+:root[data-theme="light"] .observatory-grain {
+  opacity: 0.038;
+}
+
+/* Double-Bezel machined enclosure (outer tray + concentric inner core) */
+.bezel-shell {
+  border-radius: 1.5rem;
+  padding: 0.375rem;
+  background-color: var(--bezel-outer-bg);
+  border: 1px solid var(--bezel-outer-border);
+}
+
+.bezel-core {
+  border-radius: calc(1.5rem - 0.375rem);
+  background-color: var(--bezel-inner-bg);
+  border: 1px solid var(--bezel-inner-border);
+  box-shadow: inset 0 1px 0 var(--bezel-highlight);
 }
 
 .clock-roman {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 25px;
   font-weight: 600;
   fill: var(--dial-brass-bright);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
-.clock-focal-needle {
-  box-shadow: 0 0 12px var(--dial-glow-core);
+/* Purpose-Gate (R-12): elevation shadow marks the single active dial pill above neighboring stations */
+.station-label-selected-shadow {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 12px 28px -8px rgba(4, 7, 16, 0.42);
+}
+
+:root[data-theme="light"] .station-label-selected-shadow {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 10px 24px -8px rgba(48, 31, 10, 0.28);
+}
+
+/* Purpose-Gate (R-12): subtle elevation separates floating error alert from underlying workbench */
+.toast-elevation {
+  box-shadow:
+    inset 0 1px 0 var(--bezel-highlight),
+    0 16px 36px -10px rgba(4, 7, 16, 0.42);
+}
+
+:root[data-theme="light"] .toast-elevation {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 16px 32px -12px rgba(48, 31, 10, 0.24);
+}
+
+/* Engraved idle hatch for CPU idle intervals on the Gantt timeline */
+.gantt-idle-hatch {
+  background-color: var(--field-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    var(--rule) 6px,
+    var(--rule) 7px
+  );
+}
+
+/* Purpose-Gate (R-19): restrained GPU-only entrance reveal matching MOTION 3 dial */
+@keyframes stage-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-enter {
+  animation: stage-reveal 620ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.reveal-delay-1 {
+  animation-delay: 80ms;
+}
+
+.reveal-delay-2 {
+  animation-delay: 160ms;
+}
+
+.reveal-delay-3 {
+  animation-delay: 240ms;
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(var(--toast-from, 0.75rem));
+    transform: translateY(var(--toast-from, -0.75rem)) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: translateY(0) scale(1);
   }
 }
 
 .toast-enter {
-  animation: toast-in 200ms ease-out;
+  animation: toast-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
-.station-label-selected-shadow {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+.metric-numeral {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -159,5 +291,6 @@
   *::after {
     transition-duration: 0s !important;
     animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

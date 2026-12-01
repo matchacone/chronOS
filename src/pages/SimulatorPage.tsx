@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { SCHEDULING_ALGORITHMS } from "../algorithms";
 import { OptionsPanel } from "../components/simulator/OptionsPanel";
 import { ProcessPanel } from "../components/simulator/ProcessPanel";
 import { SimulationResults } from "../components/simulator/SimulationResults";
@@ -14,21 +15,45 @@ export function SimulatorPage() {
   const form = useSimulationForm();
 
   useEffect(() => {
-    document.title = "Create scheduling simulation | ChronOS";
+    document.title = "Scheduling Simulator | ChronOS";
   }, []);
 
+  const activeAlgo = SCHEDULING_ALGORITHMS.find((item) => item.id === form.algorithm);
+
   return (
-    <div className="relative min-h-svh w-full overflow-hidden bg-canvas text-ink transition-colors duration-250">
-      <div className="celestial-sky pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-canvas text-ink transition-colors duration-300">
+      <div
+        className="observatory-backdrop pointer-events-none fixed inset-0 z-0"
+        aria-hidden="true"
+      />
+      <div
+        className="observatory-grain pointer-events-none fixed inset-0 z-30"
+        aria-hidden="true"
+      />
 
-      <SimulatorHeader theme={theme} onToggleTheme={toggleTheme} />
+      <SimulatorHeader
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        algorithm={form.algorithm}
+      />
 
-      <main className="relative z-10 mx-auto w-full max-w-6xl px-[clamp(1rem,4vw,4.5rem)] pt-6 pb-12 md:pb-36">
-        <h1 className="m-0 mb-6 font-display text-[clamp(1.75rem,4vw,2.5rem)] leading-tight font-bold tracking-[-0.01em]">
-          Create scheduling simulation
-        </h1>
+      <main className="relative z-10 mx-auto w-full max-w-6xl px-[clamp(1rem,4vw,3.5rem)] pt-8 pb-20 sm:pt-12 sm:pb-28">
+        <div className="reveal-enter mb-7 flex flex-col gap-2 sm:mb-9">
+          <h1 className="m-0 font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-ink">
+            Scheduling Simulator
+          </h1>
+          {activeAlgo && (
+            <p className="m-0 max-w-[58ch] text-[0.95rem] leading-relaxed text-muted">
+              {activeAlgo.name}: {activeAlgo.summary}
+            </p>
+          )}
+        </div>
 
-        <form onSubmit={form.submit} noValidate className="flex flex-col gap-5">
+        <form
+          onSubmit={form.submit}
+          noValidate
+          className="reveal-enter reveal-delay-1 relative z-20 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(280px,350px)_minmax(0,1fr)]"
+        >
           <OptionsPanel
             algorithm={form.algorithm}
             onAlgorithmChange={form.setAlgorithm}
@@ -55,7 +80,9 @@ export function SimulatorPage() {
           />
         </form>
 
-        <SimulationResults result={form.result} isSubmitting={form.isSubmitting} />
+        <div className="reveal-enter reveal-delay-2 relative z-10">
+          <SimulationResults result={form.result} isSubmitting={form.isSubmitting} />
+        </div>
       </main>
 
       <ToastViewport>
