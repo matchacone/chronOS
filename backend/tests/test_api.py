@@ -47,7 +47,7 @@ def test_simulate_unimplemented_returns_501() -> None:
     response = client.post(
         "/api/simulate",
         json={
-            "algorithm": "sjf",
+            "algorithm": "srt",
             "processes": [{"id": 1, "arrival": 0, "burst": 3}],
         },
     )
