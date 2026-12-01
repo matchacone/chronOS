@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from app.algorithms.ljf import simulate_ljf
 from app.algorithms.fcfs import simulate_fcfs
 from app.algorithms.sjf import simulate_sjf
 from app.algorithms.srt import simulate_srt
@@ -19,6 +20,7 @@ SCHEDULERS: dict[AlgorithmId, SchedulerFn] = {
     "fcfs": simulate_fcfs,
     "sjf": simulate_sjf,
     "srt": simulate_srt,
+    "ljf": simulate_ljf,
 }
 
 
