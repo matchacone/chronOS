@@ -11,7 +11,7 @@
 | # | ID | Name | Preemption | Status |
 | --- | --- | --- | --- | --- |
 | I | `fcfs` | First Come First Serve | Non-preemptive | Implemented (`backend/app/algorithms/fcfs.py`) |
-| II | `sjf` | Shortest Job First | Non-preemptive | Pending |
+| II | `sjf` | Shortest Job First | Non-preemptive | Implemented (`backend/app/algorithms/sjf.py`) |
 | III | `srt` | Shortest Remaining Time | Preemptive | Pending |
 | IV | `priority` | Priority Scheduling | Hybrid | Pending |
 | V | `rr` | Round Robin | Preemptive | Pending |
