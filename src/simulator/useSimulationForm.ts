@@ -1,7 +1,14 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AlgorithmId } from "../algorithms";
+import { runSimulation, SimulationApiError } from "./api";
 import { algorithmIdSchema } from "./schema";
-import { MAX_PROCESSES, type FormError, type ProcessField, type ProcessRow } from "./types";
+import {
+  MAX_PROCESSES,
+  type FormError,
+  type ProcessField,
+  type ProcessRow,
+  type SimulationResponse,
+} from "./types";
 import { validateForm } from "./validation";
 
 function algorithmFromUrl(): AlgorithmId {
@@ -14,6 +21,19 @@ function emptyRow(key: number): ProcessRow {
   return { key, arrival: "", burst: "", priority: "" };
 }
 
+function randomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randomRow(key: number, includePriority: boolean): ProcessRow {
+  return {
+    key,
+    arrival: String(randomInt(0, 10)),
+    burst: String(randomInt(1, 12)),
+    priority: includePriority ? String(randomInt(1, 5)) : "",
+  };
+}
+
 export function useSimulationForm() {
   const [algorithm, setAlgorithm] = useState<AlgorithmId>(algorithmFromUrl);
   const [priorityChecked, setPriorityChecked] = useState(false);
@@ -22,7 +42,16 @@ export function useSimulationForm() {
   const [rows, setRows] = useState<ProcessRow[]>(() => [emptyRow(nextRowKey.current++)]);
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [error, setError] = useState<FormError>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [result, setResult] = useState<SimulationResponse | null>(null);
   const nextErrorId = useRef(1);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   const showError = (title: string, message: string) => {
     setError({ id: nextErrorId.current++, title, message });
@@ -50,10 +79,28 @@ export function useSimulationForm() {
     setRows((prev) => prev.map((row) => (row.key === key ? { ...row, [field]: value } : row)));
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const randomizeRows = () => {
+    setRows((prev) => {
+      const isSingleEmpty =
+        prev.length === 1 &&
+        prev[0] !== undefined &&
+        !prev[0].arrival &&
+        !prev[0].burst &&
+        !prev[0].priority;
+      if (isSingleEmpty) {
+        const count = randomInt(4, 6);
+        return Array.from({ length: count }, () => randomRow(nextRowKey.current++, showPriority));
+      }
+      return prev.map((row) => randomRow(row.key, showPriority));
+    });
+    setInvalidFields(new Set());
+    dismissError();
+  };
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const result = validateForm({
+    const validation = validateForm({
       algorithm,
       rows,
       timeQuantum,
@@ -61,8 +108,8 @@ export function useSimulationForm() {
       showPriority,
     });
 
-    if (!result.success) {
-      setInvalidFields(result.invalidFields);
+    if (!validation.success) {
+      setInvalidFields(validation.invalidFields);
       showError(
         "Some fields need fixing",
         "Use whole numbers with no negatives or decimals. Burst time and time quantum must be at least 1.",
@@ -72,6 +119,34 @@ export function useSimulationForm() {
 
     setInvalidFields(new Set());
     dismissError();
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setIsSubmitting(true);
+
+    try {
+      const response = await runSimulation(validation.input, controller.signal);
+      setResult(response);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+
+      if (err instanceof SimulationApiError) {
+        const title =
+          err.status === 501
+            ? "Algorithm not available yet"
+            : err.status === 502
+              ? "Backend unavailable"
+              : "Simulation failed";
+        showError(title, err.message);
+      } else {
+        showError("Connection error", "Could not reach the simulation API.");
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        setIsSubmitting(false);
+      }
+    }
   };
 
   return {
@@ -89,9 +164,12 @@ export function useSimulationForm() {
     addRow,
     removeRow,
     updateRow,
+    randomizeRows,
     invalidFields,
     error,
     dismissError,
+    isSubmitting,
+    result,
     submit,
   };
 }
