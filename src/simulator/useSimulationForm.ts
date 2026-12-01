@@ -80,19 +80,11 @@ export function useSimulationForm() {
   };
 
   const randomizeRows = () => {
-    setRows((prev) => {
-      const isSingleEmpty =
-        prev.length === 1 &&
-        prev[0] !== undefined &&
-        !prev[0].arrival &&
-        !prev[0].burst &&
-        !prev[0].priority;
-      if (isSingleEmpty) {
-        const count = randomInt(4, 6);
-        return Array.from({ length: count }, () => randomRow(nextRowKey.current++, showPriority));
-      }
-      return prev.map((row) => randomRow(row.key, showPriority));
-    });
+    const count = randomInt(3, 8);
+    setRows(Array.from({ length: count }, () => randomRow(nextRowKey.current++, showPriority)));
+    if (needsTimeQuantum) {
+      setTimeQuantum(String(randomInt(1, 5)));
+    }
     setInvalidFields(new Set());
     dismissError();
   };
