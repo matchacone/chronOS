@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { OptionsPanel } from "../components/simulator/OptionsPanel";
 import { ProcessPanel } from "../components/simulator/ProcessPanel";
+import { SimulationResults } from "../components/simulator/SimulationResults";
 import { SimulatorHeader } from "../components/simulator/SimulatorHeader";
 import { Toast, ToastViewport } from "../components/Toast";
 import { useSimulationForm } from "../simulator/useSimulationForm";
@@ -46,11 +47,15 @@ export function SimulatorPage() {
             invalidFields={form.invalidFields}
             canAddRow={form.canAddRow}
             canRemoveRow={form.canRemoveRow}
+            isSubmitting={form.isSubmitting}
             onAddRow={form.addRow}
             onRemoveRow={form.removeRow}
             onUpdateRow={form.updateRow}
+            onRandomizeRows={form.randomizeRows}
           />
         </form>
+
+        <SimulationResults result={form.result} isSubmitting={form.isSubmitting} />
       </main>
 
       <ToastViewport>
