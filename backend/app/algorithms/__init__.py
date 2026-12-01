@@ -1,6 +1,7 @@
 from collections.abc import Callable
 
 from app.algorithms.fcfs import simulate_fcfs
+from app.algorithms.priority import simulate_priority
 from app.algorithms.sjf import simulate_sjf
 from app.algorithms.srt import simulate_srt
 from app.metrics import build_simulation_response
@@ -19,6 +20,7 @@ SCHEDULERS: dict[AlgorithmId, SchedulerFn] = {
     "fcfs": simulate_fcfs,
     "sjf": simulate_sjf,
     "srt": simulate_srt,
+    "priority": simulate_priority,
 }
 
 

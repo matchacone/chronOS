@@ -17,7 +17,7 @@ def test_list_algorithms() -> None:
     payload = response.json()
     assert len(payload) == 10
     implemented = {item["id"] for item in payload if item["implemented"]}
-    assert {"fcfs", "sjf", "srt"}.issubset(implemented)
+    assert {"fcfs", "sjf", "srt", "priority"}.issubset(implemented)
 
 
 def test_simulate_fcfs_camel_case_contract() -> None:
@@ -60,6 +60,38 @@ def test_validation_rejects_rr_without_time_quantum() -> None:
         json={
             "algorithm": "rr",
             "processes": [{"id": 1, "arrival": 0, "burst": 4}],
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_simulate_priority_preemptive_flag() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "priority",
+            "preemptive": True,
+            "processes": [
+                {"id": 1, "arrival": 0, "burst": 4, "priority": 2},
+                {"id": 2, "arrival": 1, "burst": 2, "priority": 1},
+            ],
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["timeline"] == [
+        {"processId": 1, "start": 0, "end": 1},
+        {"processId": 2, "start": 1, "end": 3},
+        {"processId": 1, "start": 3, "end": 6},
+    ]
+
+
+def test_validation_rejects_preemptive_for_other_algorithms() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "fcfs",
+            "preemptive": True,
+            "processes": [{"id": 1, "arrival": 0, "burst": 3}],
         },
     )
     assert response.status_code == 422

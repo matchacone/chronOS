@@ -50,6 +50,7 @@ class ProcessInput(CamelModel):
 class SimulationRequest(CamelModel):
     algorithm: AlgorithmId
     time_quantum: int | None = Field(default=None, ge=1, le=MAX_TIME_VALUE)
+    preemptive: bool = False
     processes: list[ProcessInput] = Field(min_length=1, max_length=MAX_PROCESSES)
 
     @model_validator(mode="after")
@@ -60,6 +61,9 @@ class SimulationRequest(CamelModel):
 
         if self.algorithm == "rr" and self.time_quantum is None:
             raise ValueError("Round Robin requires timeQuantum.")
+
+        if self.preemptive and self.algorithm != "priority":
+            raise ValueError("preemptive is only supported for Priority Scheduling.")
 
         with_priority = sum(process.priority is not None for process in self.processes)
         needs_priority = self.algorithm == "priority" or with_priority > 0
