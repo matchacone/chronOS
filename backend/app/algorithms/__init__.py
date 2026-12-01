@@ -20,6 +20,7 @@ SCHEDULERS: dict[AlgorithmId, SchedulerFn] = {
     "fcfs": simulate_fcfs,
     "sjf": simulate_sjf,
     "srt": simulate_srt,
+    "ljf": simulate_ljf,
 }
 
 
