@@ -16,8 +16,8 @@ def test_list_algorithms() -> None:
     assert response.status_code == 200
     payload = response.json()
     assert len(payload) == 10
-    fcfs = next(item for item in payload if item["id"] == "fcfs")
-    assert fcfs["implemented"] is True
+    implemented = {item["id"] for item in payload if item["implemented"]}
+    assert {"fcfs", "sjf", "srt"}.issubset(implemented)
 
 
 def test_simulate_fcfs_camel_case_contract() -> None:
@@ -47,7 +47,7 @@ def test_simulate_unimplemented_returns_501() -> None:
     response = client.post(
         "/api/simulate",
         json={
-            "algorithm": "srt",
+            "algorithm": "ljf",
             "processes": [{"id": 1, "arrival": 0, "burst": 3}],
         },
     )
