@@ -13,7 +13,7 @@
 | I | `fcfs` | First Come First Serve | Non-preemptive | Implemented (`backend/app/algorithms/fcfs.py`) |
 | II | `sjf` | Shortest Job First | Non-preemptive | Implemented (`backend/app/algorithms/sjf.py`) |
 | III | `srt` | Shortest Remaining Time | Preemptive | Implemented (`backend/app/algorithms/srt.py`) |
-| IV | `priority` | Priority Scheduling | Hybrid | Pending |
+| IV | `priority` | Priority Scheduling | Non-preemptive | Pending |
 | V | `rr` | Round Robin | Preemptive | Pending |
 | VI | `ljf` | Longest Job First | Non-preemptive | Pending |
 | VII | `hrrn` | Highest Response Ratio Next | Non-preemptive | Pending |
