@@ -6,6 +6,8 @@ from app.algorithms.lrtf import simulate_lrtf
 from app.algorithms.priority import simulate_priority
 from app.algorithms.sjf import simulate_sjf
 from app.algorithms.srt import simulate_srt
+from app.algorithms.hrrn import simulate_hrrn
+from app.algorithms.rr import simulate_rr
 from app.metrics import build_simulation_response
 from app.schemas import AlgorithmId, SimulationRequest, SimulationResponse, TimelineSegment
 
@@ -25,6 +27,8 @@ SCHEDULERS: dict[AlgorithmId, SchedulerFn] = {
     "priority": simulate_priority,
     "ljf": simulate_ljf,
     "lrtf": simulate_lrtf,
+    "hrrn": simulate_hrrn,
+    "rr": simulate_rr,
 }
 
 
