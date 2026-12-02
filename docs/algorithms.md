@@ -13,7 +13,7 @@
 | I | `fcfs` | First Come First Serve | Non-preemptive | Implemented (`backend/app/algorithms/fcfs.py`) |
 | II | `sjf` | Shortest Job First | Non-preemptive | Implemented (`backend/app/algorithms/sjf.py`) |
 | III | `srt` | Shortest Remaining Time | Preemptive | Implemented (`backend/app/algorithms/srt.py`) |
-| IV | `priority` | Priority Scheduling | Non-preemptive | Pending |
+| IV | `priority` | Priority Scheduling | Hybrid | Implemented (`backend/app/algorithms/priority.py`) |
 | V | `rr` | Round Robin | Preemptive | Pending |
 | VI | `ljf` | Longest Job First | Non-preemptive | Pending |
 | VII | `hrrn` | Highest Response Ratio Next | Non-preemptive | Pending |
@@ -21,9 +21,15 @@
 | IX | `mlfq` | Multilevel Feedback Queue Scheduling | Preemptive | Pending |
 | X | `lrtf` | Longest Remaining Time First | Preemptive | Pending |
 
+## Priority Scheduling (`priority`)
+
+- **Modes:** Non-preemptive by default. Send `"preemptive": true` for the preemptive variant; the simulator form shows a Preemptive toggle only when Priority Scheduling is selected.
+- **Selection:** Lowest priority number among ready processes, then earlier `arrival`, then lower `id`.
+- **Preemption rule:** A newly ready process takes the CPU only with a **strictly lower** priority number than the running process. Equal priority never preempts.
+- **No aging:** Priority numbers stay fixed for the whole run, matching textbook results.
+
 ## Open Decisions (To Decide Along the Way)
 
-1. **Priority Scheduling (`priority`):** Whether to expose a `preemptive: bool` option in the API/UI or treat it as non-preemptive by default.
-2. **Round Robin (`rr`) ready-queue ordering on simultaneous arrival + quantum expiry:** Whether a newly arriving process at time `t` enters the ready queue before or after the process whose quantum just expired at time `t`.
-3. **Multilevel Queue (`mlq`):** How processes map to queue tiers (e.g., via `priority` or an explicit `queue` field) and each tier's scheduling policy/quantum.
-4. **Multilevel Feedback Queue (`mlfq`):** Number of queues, per-queue time quanta, demotion rules, and optional priority boost/aging interval.
+1. **Round Robin (`rr`) ready-queue ordering on simultaneous arrival + quantum expiry:** Whether a newly arriving process at time `t` enters the ready queue before or after the process whose quantum just expired at time `t`.
+2. **Multilevel Queue (`mlq`):** How processes map to queue tiers (e.g., via `priority` or an explicit `queue` field) and each tier's scheduling policy/quantum.
+3. **Multilevel Feedback Queue (`mlfq`):** Number of queues, per-queue time quanta, demotion rules, and optional priority boost/aging interval.

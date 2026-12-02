@@ -47,6 +47,7 @@ Runs a CPU scheduling simulation and returns the Gantt timeline, per-process met
 | --- | --- | --- |
 | `algorithm` | `string` | One of `fcfs`, `sjf`, `srt`, `priority`, `rr`, `ljf`, `hrrn`, `mlq`, `mlfq`, `lrtf` |
 | `timeQuantum` | `integer \| null` | Optional; required when `algorithm === "rr"`. Range: `1..10000` |
+| `preemptive` | `boolean` | Optional, defaults to `false`. Only allowed when `algorithm === "priority"`; `true` runs preemptive Priority Scheduling |
 | `processes` | `array` | `1..10` items with unique `id >= 1` |
 | `processes[].arrival` | `integer` | `0..10000` |
 | `processes[].burst` | `integer` | `1..10000` |
@@ -99,7 +100,7 @@ Runs a CPU scheduling simulation and returns the Gantt timeline, per-process met
 
 #### Error Responses
 
-- `422 Unprocessable Entity` — Invalid input shape, out-of-range values, duplicate process IDs, missing `timeQuantum` for `rr`, or incomplete priorities.
+- `422 Unprocessable Entity` — Invalid input shape, out-of-range values, duplicate process IDs, missing `timeQuantum` for `rr`, `preemptive: true` with an algorithm other than `priority`, or incomplete priorities.
 - `501 Not Implemented` — Valid request targeting an algorithm not yet registered in `backend/app/algorithms/__init__.py`.
 
 ## Metric Definitions

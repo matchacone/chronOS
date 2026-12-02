@@ -17,6 +17,7 @@ export const simInputSchema = z
   .object({
     algorithm: algorithmIdSchema,
     timeQuantum: wholeNumber(1).optional(),
+    preemptive: z.boolean().optional(),
     processes: z
       .array(processSchema)
       .min(1)
@@ -26,6 +27,14 @@ export const simInputSchema = z
   .superRefine((input, ctx) => {
     if (input.algorithm === "rr" && input.timeQuantum === undefined) {
       ctx.addIssue({ code: "custom", message: "Round Robin needs a time quantum.", path: ["timeQuantum"] });
+    }
+
+    if (input.preemptive && input.algorithm !== "priority") {
+      ctx.addIssue({
+        code: "custom",
+        message: "Preemptive mode is only available for Priority Scheduling.",
+        path: ["preemptive"],
+      });
     }
 
     const withPriority = input.processes.filter((process) => process.priority !== undefined).length;

@@ -62,6 +62,9 @@ export function SimulatorPage() {
             showPriority={form.showPriority}
             priorityRequired={form.priorityRequired}
             onPriorityChange={form.setPriorityChecked}
+            showPreemptive={form.showPreemptive}
+            preemptive={form.preemptive}
+            onPreemptiveChange={form.setPreemptive}
             showTimeQuantum={form.needsTimeQuantum}
             timeQuantum={form.timeQuantum}
             timeQuantumInvalid={form.invalidFields.has(TIME_QUANTUM_FIELD)}

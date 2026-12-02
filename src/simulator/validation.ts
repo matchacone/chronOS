@@ -13,6 +13,8 @@ interface FormState {
   timeQuantum: string;
   showTimeQuantum: boolean;
   showPriority: boolean;
+  preemptive: boolean;
+  showPreemptive: boolean;
 }
 
 type ValidationResult =
@@ -25,10 +27,13 @@ export function validateForm({
   timeQuantum,
   showTimeQuantum,
   showPriority,
+  preemptive,
+  showPreemptive,
 }: FormState): ValidationResult {
   const result = simInputSchema.safeParse({
     algorithm,
     timeQuantum: showTimeQuantum ? timeQuantum : undefined,
+    preemptive: showPreemptive ? preemptive : undefined,
     processes: rows.map((row) => ({
       arrival: row.arrival,
       burst: row.burst,

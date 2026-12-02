@@ -1,11 +1,11 @@
 from collections.abc import Callable
 
-from app.algorithms.lrtf import simulate_lrtf
-from app.algorithms.ljf import simulate_ljf
 from app.algorithms.fcfs import simulate_fcfs
+from app.algorithms.ljf import simulate_ljf
+from app.algorithms.lrtf import simulate_lrtf
+from app.algorithms.priority import simulate_priority
 from app.algorithms.sjf import simulate_sjf
 from app.algorithms.srt import simulate_srt
-from app.algorithms.priority import simulate_priority   
 from app.metrics import build_simulation_response
 from app.schemas import AlgorithmId, SimulationRequest, SimulationResponse, TimelineSegment
 
