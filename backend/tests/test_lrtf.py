@@ -36,4 +36,22 @@ def test_lrtf_with_idle_gap():
         (None, 0, 3),
         (1, 3, 5),
     ]
-    
+
+def test_lrtf_alternates_on_ties():
+    request = SimulationRequest(
+        algorithm="lrtf",
+        processes=[
+            ProcessInput(id=1, arrival=0, burst=4),
+            ProcessInput(id=2, arrival=1, burst=2),
+        ],
+    )
+    response = run_simulation(request)
+
+    # t=2 and t=4: remaining times tie, so earlier arrival (P1) wins.
+    assert [(s.process_id, s.start, s.end) for s in response.timeline] == [
+        (1, 0, 3),
+        (2, 3, 4),
+        (1, 4, 5),
+        (2, 5, 6),
+    ]
+    assert response.summary.context_switches == 3
