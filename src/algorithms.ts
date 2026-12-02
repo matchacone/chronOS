@@ -47,7 +47,7 @@ export const SCHEDULING_ALGORITHMS: readonly SchedulingAlgorithm[] = [
     id: "priority",
     name: "Priority Scheduling",
     roman: "IV",
-    preemptive: "Hybrid",
+    preemptive: "Non-preemptive",
     summary: "Orders CPU execution according to assigned process priority.",
   },
   {

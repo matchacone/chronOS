@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { SCHEDULING_ALGORITHMS } from "../algorithms";
 import { OptionsPanel } from "../components/simulator/OptionsPanel";
 import { ProcessPanel } from "../components/simulator/ProcessPanel";
@@ -9,10 +8,13 @@ import { useSimulationForm } from "../simulator/useSimulationForm";
 import { TIME_QUANTUM_FIELD } from "../simulator/validation";
 import { useTheme } from "../theme";
 import "../index.css";
+import { useEffect, useState } from "react";
+import { ComparePanel } from "../components/simulator/ComparePanel";
 
 export function SimulatorPage() {
   const [theme, toggleTheme] = useTheme();
   const form = useSimulationForm();
+  const [mode, setMode] = useState<"single" | "compare">("single");
 
   useEffect(() => {
     document.title = "Scheduling Simulator | ChronOS";
@@ -84,7 +86,26 @@ export function SimulatorPage() {
         </form>
 
         <div className="reveal-enter reveal-delay-2 relative z-10">
-          <SimulationResults result={form.result} isSubmitting={form.isSubmitting} />
+          <div className="mt-8 inline-flex rounded-xl border border-rule p-1 font-mono text-xs">
+            {(["single", "compare"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                className={`rounded-lg px-4 py-1.5 capitalize ${
+                  mode === m ? "bg-[var(--field-bg)] text-ink" : "text-muted"
+                }`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+
+          {mode === "single" ? (
+            <SimulationResults result={form.result} isSubmitting={form.isSubmitting} />
+          ) : (
+            <ComparePanel input={form.lastInput} />
+          )}
         </div>
       </main>
 

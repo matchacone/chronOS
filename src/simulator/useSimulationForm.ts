@@ -10,6 +10,7 @@ import {
   type SimulationResponse,
 } from "./types";
 import { validateForm } from "./validation";
+import type { SimInput } from "./schema";
 
 function algorithmFromUrl(): AlgorithmId {
   const requested = new URLSearchParams(window.location.search).get("algorithm");
@@ -47,6 +48,7 @@ export function useSimulationForm() {
   const [result, setResult] = useState<SimulationResponse | null>(null);
   const nextErrorId = useRef(1);
   const abortRef = useRef<AbortController | null>(null);
+  const [lastInput, setLastInput] = useState<SimInput | null>(null);
 
   useEffect(() => {
     return () => {
@@ -124,6 +126,7 @@ export function useSimulationForm() {
     try {
       const response = await runSimulation(validation.input, controller.signal);
       setResult(response);
+      setLastInput(validation.input);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
 
@@ -170,5 +173,6 @@ export function useSimulationForm() {
     isSubmitting,
     result,
     submit,
+    lastInput
   };
 }

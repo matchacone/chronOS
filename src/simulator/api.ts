@@ -1,5 +1,16 @@
 import type { SimInput } from "./schema";
 import type { SimulationResponse } from "./types";
+import type { AlgorithmId } from "../algorithms"; // use whatever type your algorithm ids have
+
+export async function runComparison(
+  input: SimInput,
+  algorithms: AlgorithmId[],
+  signal?: AbortSignal,
+): Promise<SimulationResponse[]> {
+  return Promise.all(
+    algorithms.map((algorithm) => runSimulation({ ...input, algorithm }, signal)),
+  );
+}
 
 const rawApiBase =
   import.meta.env?.BUN_PUBLIC_API_URL ??
