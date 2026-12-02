@@ -1,24 +1,15 @@
 import { SCHEDULING_ALGORITHMS } from "../../algorithms";
 import type { SimulationResponse } from "../../simulator/types";
 import { bezelCoreClass, bezelShellClass, panelTitleClass } from "../styles";
+import { processTone } from "./../../simulator/ganttColors";
+import { useGanttPlayback } from "../../simulator/useGanttPlayback";
+import { GanttTrack } from "./GanttTrack";
+import { PlaybackControls } from "./PlaybackControls";
+import { useEffect } from "react";
 
 interface SimulationResultsProps {
   result: SimulationResponse | null;
   isSubmitting: boolean;
-}
-
-const GANTT_VARS = [
-  "var(--gantt-0)",
-  "var(--gantt-1)",
-  "var(--gantt-2)",
-  "var(--gantt-3)",
-  "var(--gantt-4)",
-  "var(--gantt-5)",
-] as const;
-
-function processTone(processId: number): string {
-  const index = Math.abs(processId - 1) % GANTT_VARS.length;
-  return GANTT_VARS[index] ?? GANTT_VARS[0];
 }
 
 const headCellClass =
@@ -26,6 +17,12 @@ const headCellClass =
 const bodyCellClass = "px-3 py-2.5 font-mono text-[0.85rem] tabular-nums whitespace-nowrap";
 
 export function SimulationResults({ result, isSubmitting }: SimulationResultsProps) {
+  // top of the component, before any early return:
+  const pb = useGanttPlayback(result?.summary.totalTime ?? 0);
+
+  // reset the animation whenever a new result arrives:
+  useEffect(() => { pb.seek(result?.summary.totalTime ?? 0); }, [result]);
+
   if (isSubmitting && !result) {
     return (
       <section className={`${bezelShellClass} mt-6`} aria-live="polite">
@@ -174,51 +171,10 @@ export function SimulationResults({ result, isSubmitting }: SimulationResultsPro
             </div>
           </div>
 
-          <div className="overflow-x-auto pb-1">
-            <div className="flex min-w-[28rem] items-stretch">
-              {result.timeline.map((seg, index) => {
-                const duration = seg.end - seg.start;
-                const widthPct = totalTime > 0 ? (duration / totalTime) * 100 : 100;
-                const isIdle = seg.processId === null;
-                const isFirst = index === 0;
-                const isLast = index === result.timeline.length - 1;
-
-                return (
-                  <div
-                    key={`${seg.processId ?? "idle"}-${seg.start}-${seg.end}`}
-                    style={{ width: `${widthPct}%` }}
-                    className="flex min-w-[3.5rem] flex-col"
-                  >
-                    <div
-                      style={
-                        isIdle
-                          ? undefined
-                          : {
-                              backgroundColor: processTone(seg.processId!),
-                              color: "var(--gantt-ink)",
-                            }
-                      }
-                      className={`flex h-13 items-center justify-center border border-canvas/40 px-2 font-mono text-xs font-semibold tabular-nums ${
-                        isFirst ? "rounded-l-xl" : "border-l-0"
-                      } ${isLast ? "rounded-r-xl" : ""} ${
-                        isIdle ? "gantt-idle-hatch border-station-border text-muted" : ""
-                      }`}
-                      title={
-                        isIdle
-                          ? `Idle (${seg.start} to ${seg.end}, duration ${duration})`
-                          : `P${seg.processId} (${seg.start} to ${seg.end}, duration ${duration})`
-                      }
-                    >
-                      {isIdle ? "Idle" : `P${seg.processId}`}
-                    </div>
-                    <div className="mt-2 flex justify-between font-mono text-[0.72rem] text-muted tabular-nums">
-                      <span>{isFirst ? seg.start : ""}</span>
-                      <span>{seg.end}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          {/* NEW: replaces the old overflow-x-auto block */}
+          <div className="flex flex-col gap-3">
+            <GanttTrack timeline={result.timeline} t={pb.t} totalTime={totalTime} />
+            <PlaybackControls pb={pb} totalTime={totalTime} />
           </div>
         </div>
       </div>
