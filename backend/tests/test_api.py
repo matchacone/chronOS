@@ -17,7 +17,7 @@ def test_list_algorithms() -> None:
     payload = response.json()
     assert len(payload) == 10
     implemented = {item["id"] for item in payload if item["implemented"]}
-    assert {"fcfs", "sjf", "srt", "priority", "ljf", "lrtf"}.issubset(implemented)
+    assert {"fcfs", "sjf", "srt", "priority", "ljf", "lrtf", "mlq", "mlfq"}.issubset(implemented)
 
 
 def test_simulate_fcfs_camel_case_contract() -> None:
@@ -47,11 +47,42 @@ def test_simulate_unimplemented_returns_501() -> None:
     response = client.post(
         "/api/simulate",
         json={
-            "algorithm": "mlfq",
+            "algorithm": "unknown",
             "processes": [{"id": 1, "arrival": 0, "burst": 3}],
         },
     )
-    assert response.status_code == 501
+    assert response.status_code == 422
+
+
+def test_simulate_mlq_with_custom_bands() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "mlq",
+            "mlqBand1": 1,
+            "mlqBand2": 4,
+            "mlqQueuePolicies": ["fcfs", "fcfs", "fcfs"],
+            "processes": [
+                {"id": 1, "arrival": 0, "burst": 2, "priority": 1},
+                {"id": 2, "arrival": 0, "burst": 3, "priority": 5},
+            ],
+        },
+    )
+    assert response.status_code == 200
+
+
+def test_simulate_mlfq() -> None:
+    response = client.post(
+        "/api/simulate",
+        json={
+            "algorithm": "mlfq",
+            "processes": [
+                {"id": 1, "arrival": 0, "burst": 5},
+                {"id": 2, "arrival": 1, "burst": 2},
+            ],
+        },
+    )
+    assert response.status_code == 200
 
 
 def test_validation_rejects_rr_without_time_quantum() -> None:

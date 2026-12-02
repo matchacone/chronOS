@@ -17,8 +17,8 @@
 | V | `rr` | Round Robin | Preemptive | Pending |
 | VI | `ljf` | Longest Job First | Non-preemptive | Pending |
 | VII | `hrrn` | Highest Response Ratio Next | Non-preemptive | Pending |
-| VIII | `mlq` | Multilevel Queue Scheduling | Hybrid | Pending |
-| IX | `mlfq` | Multilevel Feedback Queue Scheduling | Preemptive | Pending |
+| VIII | `mlq` | Multilevel Queue Scheduling | Hybrid | Implemented (`backend/app/algorithms/mlq.py`) |
+| IX | `mlfq` | Multilevel Feedback Queue Scheduling | Preemptive | Implemented (`backend/app/algorithms/mlfq.py`) |
 | X | `lrtf` | Longest Remaining Time First | Preemptive | Pending |
 
 ## Priority Scheduling (`priority`)
@@ -31,5 +31,5 @@
 ## Open Decisions (To Decide Along the Way)
 
 1. **Round Robin (`rr`) ready-queue ordering on simultaneous arrival + quantum expiry:** Whether a newly arriving process at time `t` enters the ready queue before or after the process whose quantum just expired at time `t`.
-2. **Multilevel Queue (`mlq`):** How processes map to queue tiers (e.g., via `priority` or an explicit `queue` field) and each tier's scheduling policy/quantum.
-3. **Multilevel Feedback Queue (`mlfq`):** Number of queues, per-queue time quanta, demotion rules, and optional priority boost/aging interval.
+2. **Multilevel Queue (`mlq`):** Processes map to three fixed tiers using configurable priority upper bounds. The defaults are priority `0..2`, `3..5`, and `6+`. Each tier can use FCFS or Round Robin; Round Robin tiers require `timeQuantum`.
+3. **Multilevel Feedback Queue (`mlfq`):** Uses three queues. The first queue uses the configured base quantum, the second uses twice the base quantum, and the third is FCFS. Processes are demoted after exhausting a quantum or being preempted. No priority boost or aging is applied.

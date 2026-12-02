@@ -32,6 +32,8 @@ AlgorithmId = Literal[
     "lrtf",
 ]
 
+MlqQueuePolicy = Literal["fcfs", "rr"]
+
 
 class CamelModel(BaseModel):
     model_config = ConfigDict(
@@ -51,6 +53,9 @@ class SimulationRequest(CamelModel):
     algorithm: AlgorithmId
     time_quantum: int | None = Field(default=None, ge=1, le=MAX_TIME_VALUE)
     preemptive: bool = False
+    mlq_band_1: int | None = Field(default=None, ge=0, le=MAX_TIME_VALUE)
+    mlq_band_2: int | None = Field(default=None, ge=0, le=MAX_TIME_VALUE)
+    mlq_queue_policies: list[MlqQueuePolicy] | None = None
     processes: list[ProcessInput] = Field(min_length=1, max_length=MAX_PROCESSES)
 
     @model_validator(mode="after")
@@ -66,9 +71,20 @@ class SimulationRequest(CamelModel):
             raise ValueError("preemptive is only supported for Priority Scheduling.")
 
         with_priority = sum(process.priority is not None for process in self.processes)
-        needs_priority = self.algorithm == "priority" or with_priority > 0
+        needs_priority = self.algorithm in ("priority", "mlq") or with_priority > 0
         if needs_priority and with_priority < len(self.processes):
             raise ValueError("All processes must specify priority when priority is enabled.")
+
+        if self.algorithm == "mlq":
+            band_1 = self.mlq_band_1 if self.mlq_band_1 is not None else 2
+            band_2 = self.mlq_band_2 if self.mlq_band_2 is not None else 5
+            if band_1 >= band_2:
+                raise ValueError("MLQ queue band 1 must be lower than queue band 2.")
+            if self.mlq_queue_policies is not None:
+                if len(self.mlq_queue_policies) != 3:
+                    raise ValueError("MLQ requires one policy for each of three queues.")
+                if "rr" in self.mlq_queue_policies and self.time_quantum is None:
+                    raise ValueError("MLQ RR queues require timeQuantum.")
 
         return self
 

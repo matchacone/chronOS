@@ -46,8 +46,11 @@ Runs a CPU scheduling simulation and returns the Gantt timeline, per-process met
 | Field | Type | Constraints |
 | --- | --- | --- |
 | `algorithm` | `string` | One of `fcfs`, `sjf`, `srt`, `priority`, `rr`, `ljf`, `hrrn`, `mlq`, `mlfq`, `lrtf` |
-| `timeQuantum` | `integer \| null` | Optional; required when `algorithm === "rr"`. Range: `1..10000` |
+| `timeQuantum` | `integer \| null` | Optional; required when `algorithm === "rr"` or an MLQ queue uses RR. MLFQ uses it as the first queue quantum, defaulting to `2`. Range: `1..10000` |
 | `preemptive` | `boolean` | Optional, defaults to `false`. Only allowed when `algorithm === "priority"`; `true` runs preemptive Priority Scheduling |
+| `mlqBand1` | `integer \| null` | Optional upper bound for MLQ queue 1. Defaults to `2` |
+| `mlqBand2` | `integer \| null` | Optional upper bound for MLQ queue 2. Defaults to `5`; must be greater than `mlqBand1` |
+| `mlqQueuePolicies` | `array \| null` | Optional three-item list for MLQ queues. Each item is `fcfs` or `rr`; Round Robin entries require `timeQuantum` |
 | `processes` | `array` | `1..10` items with unique `id >= 1` |
 | `processes[].arrival` | `integer` | `0..10000` |
 | `processes[].burst` | `integer` | `1..10000` |

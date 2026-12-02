@@ -24,6 +24,14 @@ interface OptionsPanelProps {
   timeQuantum: string;
   timeQuantumInvalid: boolean;
   onTimeQuantumChange: (value: string) => void;
+
+  showMlq: boolean;
+  mlqBand1: string;
+  mlqBand2: string;
+  onMlqBand1Change: (value: string) => void;
+  onMlqBand2Change: (value: string) => void;
+  mlqQueuePolicies: ["fcfs" | "rr", "fcfs" | "rr", "fcfs" | "rr"];
+  onMlqQueuePolicyChange: (index: number, value: "fcfs" | "rr") => void;
 }
 
 export function OptionsPanel({
@@ -39,6 +47,13 @@ export function OptionsPanel({
   timeQuantum,
   timeQuantumInvalid,
   onTimeQuantumChange,
+  showMlq,
+  mlqBand1,
+  mlqBand2,
+  onMlqBand1Change,
+  onMlqBand2Change,
+  mlqQueuePolicies,
+  onMlqQueuePolicyChange,
 }: OptionsPanelProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -219,6 +234,64 @@ export function OptionsPanel({
             </div>
           )}
 
+          {showMlq && (
+            <div className="flex flex-col gap-3 rounded-xl border border-rule bg-[var(--field-bg)] p-3.5">
+              <div>
+                <span className={fieldLabelClass}>Priority Bands</span>
+                <p className="m-1.5 mb-0 text-xs leading-relaxed text-muted">
+                  Queue 1 accepts priorities through the first bound, queue 2 through the second bound, and queue 3 accepts higher priorities.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-2 text-xs text-muted" htmlFor="mlq-band-1">
+                  Queue 1 upper bound
+                  <input
+                    id="mlq-band-1"
+                    type="number"
+                    min={0}
+                    step={1}
+                    className={`${fieldClass} font-mono tabular-nums`}
+                    value={mlqBand1}
+                    onChange={(event) => onMlqBand1Change(event.target.value)}
+                  />
+                </label>
+                <label className="flex flex-col gap-2 text-xs text-muted" htmlFor="mlq-band-2">
+                  Queue 2 upper bound
+                  <input
+                    id="mlq-band-2"
+                    type="number"
+                    min={0}
+                    step={1}
+                    className={`${fieldClass} font-mono tabular-nums`}
+                    value={mlqBand2}
+                    onChange={(event) => onMlqBand2Change(event.target.value)}
+                  />
+                </label>
+              </div>
+              <fieldset className="flex flex-col gap-2 border-0 p-0">
+                <legend className={fieldLabelClass}>Queue Policies</legend>
+                {mlqQueuePolicies.map((policy, index) => (
+                  <label
+                    key={index}
+                    className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-station-border px-3.5"
+                  >
+                    <span className="text-sm text-ink">Queue {index + 1}</span>
+                    <select
+                      className={`${fieldClass} w-28 py-2`}
+                      value={policy}
+                      onChange={(event) =>
+                        onMlqQueuePolicyChange(index, event.target.value as "fcfs" | "rr")
+                      }
+                    >
+                      <option value="fcfs">FCFS</option>
+                      <option value="rr">Round Robin</option>
+                    </select>
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+          )}
+
           <div className="flex flex-col gap-2">
             <span className={fieldLabelClass}>Priority Column</span>
             <label
@@ -239,7 +312,9 @@ export function OptionsPanel({
                 <span className="font-medium text-ink">Include Priority</span>
                 <span className="text-xs text-muted">
                   {priorityRequired
-                    ? "Required for Priority Scheduling"
+                    ? algorithm === "mlq"
+                      ? "Required for Multilevel Queue Scheduling"
+                      : "Required for Priority Scheduling"
                     : "Lower integer indicates higher dispatch rank"}
                 </span>
               </span>

@@ -15,6 +15,9 @@ interface FormState {
   showPriority: boolean;
   preemptive: boolean;
   showPreemptive: boolean;
+  mlqBand1: string;
+  mlqBand2: string;
+  mlqQueuePolicies: ["fcfs" | "rr", "fcfs" | "rr", "fcfs" | "rr"];
 }
 
 type ValidationResult =
@@ -29,11 +32,17 @@ export function validateForm({
   showPriority,
   preemptive,
   showPreemptive,
+  mlqBand1,
+  mlqBand2,
+  mlqQueuePolicies,
 }: FormState): ValidationResult {
   const result = simInputSchema.safeParse({
     algorithm,
     timeQuantum: showTimeQuantum ? timeQuantum : undefined,
     preemptive: showPreemptive ? preemptive : undefined,
+    mlqBand1: algorithm === "mlq" ? mlqBand1 : undefined,
+    mlqBand2: algorithm === "mlq" ? mlqBand2 : undefined,
+    mlqQueuePolicies: algorithm === "mlq" ? mlqQueuePolicies : undefined,
     processes: rows.map((row) => ({
       arrival: row.arrival,
       burst: row.burst,

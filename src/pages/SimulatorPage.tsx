@@ -69,6 +69,19 @@ export function SimulatorPage() {
             timeQuantum={form.timeQuantum}
             timeQuantumInvalid={form.invalidFields.has(TIME_QUANTUM_FIELD)}
             onTimeQuantumChange={form.setTimeQuantum}
+            showMlq={form.algorithm === "mlq"}
+            mlqBand1={form.mlqBand1}
+            mlqBand2={form.mlqBand2}
+            onMlqBand1Change={form.setMlqBand1}
+            onMlqBand2Change={form.setMlqBand2}
+            mlqQueuePolicies={form.mlqQueuePolicies}
+            onMlqQueuePolicyChange={(index, value) => {
+              form.setMlqQueuePolicies((previous) => {
+                const next = [...previous] as typeof previous;
+                next[index] = value;
+                return next;
+              });
+            }}
           />
 
           <ProcessPanel

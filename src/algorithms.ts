@@ -83,7 +83,7 @@ export const SCHEDULING_ALGORITHMS: readonly SchedulingAlgorithm[] = [
     name: "Multilevel Feedback Queue Scheduling",
     roman: "IX",
     preemptive: "Preemptive",
-    summary: "Promotes or demotes processes across queues based on CPU behavior.",
+    summary: "Demotes processes across queues based on their CPU usage and queue quantum.",
   },
   {
     id: "lrtf",

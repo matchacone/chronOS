@@ -40,6 +40,10 @@ export function useSimulationForm() {
   const [priorityChecked, setPriorityChecked] = useState(false);
   const [preemptive, setPreemptive] = useState(false);
   const [timeQuantum, setTimeQuantum] = useState("");
+  const [mlqBand1, setMlqBand1] = useState("2");
+  const [mlqBand2, setMlqBand2] = useState("5");
+  const [mlqQueuePolicies, setMlqQueuePolicies] =
+    useState<["fcfs" | "rr", "fcfs" | "rr", "fcfs" | "rr"]>(["fcfs", "fcfs", "fcfs"]);
   const nextRowKey = useRef(1);
   const [rows, setRows] = useState<ProcessRow[]>(() => [emptyRow(nextRowKey.current++)]);
   const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
@@ -62,8 +66,11 @@ export function useSimulationForm() {
 
   const dismissError = () => setError(null);
 
-  const needsTimeQuantum = algorithm === "rr";
-  const priorityRequired = algorithm === "priority";
+  const needsTimeQuantum =
+    algorithm === "rr" ||
+    algorithm === "mlfq" ||
+    (algorithm === "mlq" && mlqQueuePolicies.includes("rr"));
+  const priorityRequired = algorithm === "priority" || algorithm === "mlq";
   const showPriority = priorityChecked || priorityRequired;
   const showPreemptive = algorithm === "priority";
   const canAddRow = rows.length < MAX_PROCESSES;
@@ -85,8 +92,12 @@ export function useSimulationForm() {
 
   const randomizeRows = () => {
     const count = randomInt(3, 8);
-    setRows(Array.from({ length: count }, () => randomRow(nextRowKey.current++, showPriority)));
-    if (needsTimeQuantum) {
+    setRows(
+      Array.from({ length: count }, () =>
+        randomRow(nextRowKey.current++, showPriority),
+      ),
+    );
+    if (algorithm === "rr" || algorithm === "mlfq" || mlqQueuePolicies.includes("rr")) {
       setTimeQuantum(String(randomInt(1, 5)));
     }
     setInvalidFields(new Set());
@@ -104,6 +115,9 @@ export function useSimulationForm() {
       showPriority,
       preemptive,
       showPreemptive,
+      mlqBand1,
+      mlqBand2,
+      mlqQueuePolicies,
     });
 
     if (!validation.success) {
@@ -160,6 +174,12 @@ export function useSimulationForm() {
     needsTimeQuantum,
     timeQuantum,
     setTimeQuantum,
+    mlqBand1,
+    setMlqBand1,
+    mlqBand2,
+    setMlqBand2,
+    mlqQueuePolicies,
+    setMlqQueuePolicies,
     rows,
     canAddRow,
     canRemoveRow,
