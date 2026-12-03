@@ -1,5 +1,6 @@
 from app.schemas import SimulationRequest, TimelineSegment
 
+
 def simulate_hrrn(request: SimulationRequest) -> list[TimelineSegment]:
     """"Highest Response Ratio Next (strictly non-preemptive). Ties breaks by Response Ratio, then First Come First Serve, then shortest job, until PID"""
     remaining = list(request.processes)
