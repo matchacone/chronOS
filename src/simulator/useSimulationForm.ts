@@ -31,7 +31,7 @@ function randomRow(key: number, includePriority: boolean): ProcessRow {
     key,
     arrival: String(randomInt(0, 10)),
     burst: String(randomInt(1, 12)),
-    priority: includePriority ? String(randomInt(1, 5)) : "",
+    priority: includePriority ? String(randomInt(0, 5)) : "",
   };
 }
 

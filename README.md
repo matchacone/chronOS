@@ -1,29 +1,51 @@
-# bun-react-template
+# ChronOS
 
-To install dependencies:
+ChronOS is a React and FastAPI CPU scheduling simulator for visualizing scheduling algorithms, Gantt timelines, process metrics, and algorithm comparisons.
+
+## Stack
+
+- React 19 and Tailwind CSS
+- Bun development and static server
+- Python FastAPI scheduling API
+- Pydantic request/response models
+- pytest and Ruff
+
+## Run locally
+
+Install frontend dependencies:
 
 ```bash
 bun install
 ```
 
-To start a development server:
+Start the FastAPI backend:
+
+```bash
+cd backend
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+In a second terminal, start the Bun server:
 
 ```bash
 bun dev
 ```
 
-To run for production:
+Open `http://localhost:3000`.
+
+## Validation and build
 
 ```bash
-bun start
+bun run typecheck
+bun run build
+cd backend
+uv run pytest
+uv run ruff check .
 ```
 
-To type check:
+## API
 
-```bash
-bun check
-```
+`POST /api/simulate` accepts a scheduling request and returns the merged Gantt timeline, process metrics, and summary values.
 
-Run `bun fmt` to format the code.
-
-This project was created using `bun init` in bun v1.4.4. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+See [docs/architecture.md](docs/architecture.md), [docs/api.md](docs/api.md), and [docs/algorithms.md](docs/algorithms.md) for project details.

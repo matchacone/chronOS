@@ -25,7 +25,18 @@ const METRICS: { key: MetricKey; label: string; better: "low" | "high"; fmt?: (n
   { key: "contextSwitches", label: "Ctx Switches", better: "low" },
 ];
 
-const IMPLEMENTED = new Set(["fcfs", "sjf", "srt", "priority", "ljf", "lrtf"]);
+const IMPLEMENTED = new Set([
+  "fcfs",
+  "sjf",
+  "srt",
+  "priority",
+  "rr",
+  "ljf",
+  "hrrn",
+  "mlq",
+  "mlfq",
+  "lrtf",
+]);
 
 function unavailableReason(id: string, input: SimInput | null): string | null {
   if (!IMPLEMENTED.has(id)) return "Not implemented yet";

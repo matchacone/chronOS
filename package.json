@@ -10,6 +10,8 @@
     "typecheck": "bun check"
   },
   "dependencies": {
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "react": "^19",
     "react-dom": "^19",
     "zod": "^4.6.7"

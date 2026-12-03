@@ -2,10 +2,11 @@ import { SCHEDULING_ALGORITHMS } from "../../algorithms";
 import type { SimulationResponse } from "../../simulator/types";
 import { bezelCoreClass, bezelShellClass, panelTitleClass } from "../styles";
 import { processTone } from "./../../simulator/ganttColors";
+import { buildSimulationPdf } from "../../simulator/exportPdf";
 import { useGanttPlayback } from "../../simulator/useGanttPlayback";
 import { GanttTrack } from "./GanttTrack";
 import { PlaybackControls } from "./PlaybackControls";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 interface SimulationResultsProps {
   result: SimulationResponse | null;
@@ -17,11 +18,81 @@ const headCellClass =
 const bodyCellClass = "px-3 py-2.5 font-mono text-[0.85rem] tabular-nums whitespace-nowrap";
 
 export function SimulationResults({ result, isSubmitting }: SimulationResultsProps) {
+  const [pdfError, setPdfError] = useState<string | null>(null);
   // top of the component, before any early return:
   const pb = useGanttPlayback(result?.summary.totalTime ?? 0);
 
   // reset the animation whenever a new result arrives:
   useEffect(() => { pb.seek(result?.summary.totalTime ?? 0); }, [result]);
+
+  const downloadCsv = () => {
+    if (!result) return;
+
+    const processHeaders = [
+      "Process",
+      "Arrival",
+      "Burst",
+      "Priority",
+      "Start",
+      "Completion",
+      "Turnaround",
+      "Waiting",
+      "Response",
+    ];
+    const processRows = result.processes.map((proc) => [
+      `P${proc.id}`,
+      proc.arrival,
+      proc.burst,
+      proc.priority ?? "",
+      proc.startTime,
+      proc.completionTime,
+      proc.turnaroundTime,
+      proc.waitingTime,
+      proc.responseTime,
+    ]);
+    const summaryRows = [
+      [],
+      ["Average Waiting Time", result.summary.avgWaitingTime],
+      ["Average Turnaround Time", result.summary.avgTurnaroundTime],
+      ["Average Response Time", result.summary.avgResponseTime],
+      ["CPU Utilization", result.summary.cpuUtilization],
+      ["Throughput", result.summary.throughput],
+      ["Total Time", result.summary.totalTime],
+      ["Context Switches", result.summary.contextSwitches],
+    ];
+    const csv = [processHeaders, ...processRows, ...summaryRows]
+      .map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(","))
+      .join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `chronos-${result.algorithm}-results.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadPdf = () => {
+    if (!result) return;
+
+    setPdfError(null);
+    try {
+      const algoMeta = SCHEDULING_ALGORITHMS.find((item) => item.id === result.algorithm);
+      const algorithmName = algoMeta
+        ? `${algoMeta.roman}. ${algoMeta.name}`
+        : result.algorithm.toUpperCase();
+      const pdfUrl = URL.createObjectURL(buildSimulationPdf(result, algorithmName));
+      const link = document.createElement("a");
+      link.href = pdfUrl;
+      link.download = `chronos-${result.algorithm}-results.pdf`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 40_000);
+    } catch (error) {
+      console.error("Could not export the simulation report as PDF.", error);
+      setPdfError("Could not create the PDF. Please try again.");
+    }
+  };
 
   if (isSubmitting && !result) {
     return (
@@ -144,10 +215,38 @@ export function SimulationResults({ result, isSubmitting }: SimulationResultsPro
         >
           Simulation Results
         </h2>
-        <span className="font-mono text-xs font-medium text-muted">
-          {algoMeta ? `${algoMeta.roman}. ${algoMeta.name}` : result.algorithm.toUpperCase()}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-mono text-xs font-medium text-muted">
+            {algoMeta ? `${algoMeta.roman}. ${algoMeta.name}` : result.algorithm.toUpperCase()}
+          </span>
+          <button
+            type="button"
+            onClick={downloadCsv}
+            className="min-h-10 rounded-lg border border-station-border bg-[var(--field-bg)] px-3 font-mono text-xs text-ink hover:border-accent"
+          >
+            Download CSV
+          </button>
+          <button
+            type="button"
+            onClick={downloadPdf}
+            className="min-h-11 rounded-lg border border-accent bg-accent px-3 font-mono text-xs font-semibold text-accent-ink hover:brightness-110"
+          >
+            Download PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="min-h-10 rounded-lg border border-station-border bg-[var(--field-bg)] px-3 font-mono text-xs text-ink hover:border-accent"
+          >
+            Print
+          </button>
+        </div>
       </div>
+      {pdfError && (
+        <p className="m-0 text-sm text-danger" role="alert">
+          {pdfError}
+        </p>
+      )}
 
       {/* Gantt Timeline */}
       <div className={bezelShellClass}>
