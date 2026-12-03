@@ -1,5 +1,6 @@
 from app.schemas import SimulationRequest, TimelineSegment
 
+
 def simulate_rr(request: SimulationRequest) -> list[TimelineSegment]:
     """Round Robin (Preemptive). Tie break by arrival time, then process ID"""
     sorted_processes = sorted(request.processes, key=lambda process: (process.arrival, process.id))
